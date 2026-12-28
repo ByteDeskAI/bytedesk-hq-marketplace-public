@@ -53,7 +53,14 @@ export function gateway(server: string, port: number): string {
     throw Error("Verify the DNS broker and distinct private pickup port.");
   return name;
 }
-export function requirePickup(platform: NodeJS.Platform): void {
+export function requirePickup(platform: NodeJS.Platform, version = ""): void {
+  if (platform === "win32") {
+    const release = /^agent-bus 2\.(\d+)\.\d+\s/.exec(version);
+    if (release && Number(release[1]) >= 19) return;
+    throw Error(
+      "Windows pickup requires Agent Bus 2.19 or later in the 2.x series. Use a secret manager with older versions.",
+    );
+  }
   if (platform !== "darwin" && platform !== "linux")
     throw Error(
       "Use a secret manager with the approved login. Automatic one-use storage is unavailable on this platform.",

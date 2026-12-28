@@ -34,6 +34,15 @@ test("pickup never falls back to HTTP, uses an alternate host, or sends to the N
 });
 test("Windows cannot consume a one-use Unix pickup without private storage support", () => {
   assert.throws(() => requirePickup("win32"), /secret manager/);
+  assert.throws(
+    () => requirePickup("win32", "agent-bus 2.18.0 (wire 1.4.0)"),
+    /secret manager/,
+  );
+  requirePickup("win32", "agent-bus 2.19.0 (wire 1.4.0)");
+  assert.throws(
+    () => requirePickup("win32", "agent-bus 2.19.0-dev"),
+    /secret manager/,
+  );
   for (const os of ["darwin", "linux"] as const) requirePickup(os);
 });
 test("explicit alternate port is pinned in both preflight and claim", async () => {

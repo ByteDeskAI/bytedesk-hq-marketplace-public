@@ -81,4 +81,4 @@ On macOS and Linux, after the user approves accepting the invitation, run the fo
 node "$HQ_RUN" join --invite FILE --server tls://HOST:PORT --ca FILE --ca-sha256 VERIFIED_DIGEST --login visitor --agent reviewer --profile review --companion visitor --pickup
 ```
 
-For the operator instead use manage with --profile visitor --companion review and the same --login and --agent. Do not grant operator authority to an agent session. For Windows use the secret-manager flow above with --ca-sha256 VERIFIED_DIGEST. Agent Bus 2.18 cannot safely store one-use pickup credentials there. Stop if a verified secret is unavailable. Never substitute the Workshop HTTP redemption path for device pickup.
+For the operator instead use manage with --profile visitor --companion review and the same --login and --agent. Do not grant operator authority to an agent session. On Windows, device pickup requires Agent Bus 2.19 or later in the 2.x series with user-only credential storage. With 2.18 use the secret-manager flow above with --ca-sha256 VERIFIED_DIGEST. Stop if a verified secret is unavailable. Never substitute the Workshop HTTP redemption path for device pickup.

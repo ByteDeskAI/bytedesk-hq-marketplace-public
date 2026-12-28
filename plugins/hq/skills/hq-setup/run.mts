@@ -44,7 +44,10 @@ async function connect(
     throw Error("Use the approved agent mailbox, not the login.");
   const paired = Boolean(opts.pickup);
   if (paired) {
-    requirePickup(process.platform);
+    requirePickup(
+      process.platform,
+      process.platform === "win32" ? bus.call(["--version"]) : "",
+    );
     if (process.env.AGENT_BUS_INVITE_PASSWORD)
       throw Error("Choose a secret manager or pickup, not both.");
   }
