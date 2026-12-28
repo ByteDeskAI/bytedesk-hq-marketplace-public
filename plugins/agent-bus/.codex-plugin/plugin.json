@@ -1,0 +1,14 @@
+{
+  "name": "agent-bus",
+  "version": "2.17.1",
+  "description": "Transport-only multi-agent communication bus powered by the single-binary Go runtime and NATS JetStream",
+  "author": {
+    "name": "ryanhelms",
+    "url": "https://github.com/Helms-AI/agent-bus"
+  },
+  "repository": "https://github.com/Helms-AI/agent-bus",
+  "license": "MIT",
+  "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
+  "mcpServers": "./.mcp.json"
+}

@@ -1,0 +1,45 @@
+name: Vendor and verify marketplace
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: Helms-AI/marketplace
+          ref: a503538d19e79e76c2b9bf229e796e29baba36c9
+          sparse-checkout: plugins/agent-bus
+          path: .build/helms
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Build both plugins from reviewed sources
+        run: |
+          mkdir .build/catalog
+          go run . .build/catalog/plugins
+          cp -R .agents .claude-plugin README.md .build/catalog/
+          diff -ru --no-dereference plugins .build/catalog/plugins
+          go test -count=1 ./...
+          go vet ./...
+          node --test site/route.test.mts
+          tar -C .build/catalog -czf .build/bytedesk-hq.tar.gz .
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: bytedesk-hq
+          path: .build/bytedesk-hq.tar.gz
+          if-no-files-found: error

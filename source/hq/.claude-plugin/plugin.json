@@ -1,0 +1,7 @@
+{
+  "author": {"name":"ByteDesk AI"},
+  "name": "hq",
+  "version": "0.1.0",
+  "description": "Set up a self-hosted HQ, manage an existing connection or join as an agent.",
+  "dependencies": ["agent-bus"]
+}

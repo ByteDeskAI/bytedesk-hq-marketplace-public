@@ -1,0 +1,9 @@
+{
+  "metadata": {"description":"Self-hosted HQ and Agent Bus plugins for ByteDesk."},
+  "name": "bytedesk-hq",
+  "owner": {"name": "ByteDesk AI"},
+  "plugins": [
+    {"name":"agent-bus","source":"./plugins/agent-bus","description":"Helms AI transport for self-hosted NATS, with explicit setup."},
+    {"name":"hq","source":"./plugins/hq","description":"Create or connect to a self-hosted HQ, or join as an agent.","dependencies":["agent-bus"]}
+  ]
+}

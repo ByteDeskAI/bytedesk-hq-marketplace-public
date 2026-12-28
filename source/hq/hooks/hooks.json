@@ -1,0 +1,1 @@
+{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"node -e \"console.log('ByteDesk HQ: For installation or setup, run the hq-setup skill. Respect any role in the original request. If unspecified, ask whether to create a new HQ, manage an existing HQ or join as an agent. Never start NATS for a guest.')\""}]}]}}
