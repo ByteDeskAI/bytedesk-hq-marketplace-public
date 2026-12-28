@@ -1,31 +1,51 @@
 import { execFileSync } from "node:child_process";
 import {
   readFileSync,
-  writeFileSync,
   existsSync,
   mkdtempSync,
   mkdirSync,
   rmSync,
 } from "node:fs";
 import { parseEnv } from "node:util";
-import { resolve, join, dirname } from "node:path";
+import { resolve, join, dirname, delimiter } from "node:path";
 import { strict as assert } from "node:assert";
 import { fields, type Fields } from "../source/hq/skills/hq-setup/onboard.mts";
 import { setTimeout as pause } from "node:timers/promises";
 const cli = resolve(process.argv[2] ?? "plugins/hq/skills/hq-setup/run.mts");
-const root = mkdtempSync(join(process.env.HOME!, ".hq-run-"));
+import { homedir } from "node:os";
+const root = mkdtempSync(join(homedir(), ".hq-run-"));
 const stub = resolve("tests/github-fixture.mts");
-writeFileSync(
-  join(root, "gh"),
-  `#!/bin/sh
-exec "${process.execPath}" "${stub}" "$@"
-`,
-  { mode: 0o700 },
-);
+const windows = process.platform === "win32";
+execFileSync("go", [
+  "build",
+  "-o",
+  join(root, windows ? "gh.exe" : "gh"),
+  "./tests/ghfixture",
+]);
 const env: NodeJS.ProcessEnv = {
-  HOME: root,
-  PATH: [root, dirname(process.execPath), "/usr/bin", "/bin"].join(":"),
+  TEST_NODE: process.execPath,
+  TEST_GH_FIXTURE: stub,
+  PATH: [
+    root,
+    dirname(process.execPath),
+    ...(windows
+      ? [join(process.env.SystemRoot!, "System32")]
+      : ["/usr/bin", "/bin"]),
+  ].join(delimiter),
 };
+function useHome(dir: string): void {
+  env.HOME = dir;
+  if (windows) {
+    env.USERPROFILE = dir;
+    env.APPDATA = join(dir, "AppData", "Roaming");
+    env.LOCALAPPDATA = join(dir, "AppData", "Local");
+    env.SystemRoot = process.env.SystemRoot;
+    env.TEMP = dir;
+    env.TMP = dir;
+    env.PATHEXT = ".EXE;.CMD";
+  }
+}
+useHome(root);
 const run = (...args: string[]): Fields =>
   fields(
     JSON.parse(
@@ -128,7 +148,7 @@ try {
   );
   const guest = join(root, "guest");
   mkdirSync(guest, { mode: 0o700 });
-  env.HOME = guest;
+  useHome(guest);
   Object.assign(env, {
     AGENT_BUS_INVITE_PASSWORD: ephemeral.NATS_PASS_VISITOR,
   });
@@ -152,7 +172,7 @@ try {
   );
   assert.ok(!existsSync(join(guest, ".bytedesk-hq", hq)));
   delete env.AGENT_BUS_INVITE_PASSWORD;
-  env.HOME = root;
+  useHome(root);
   assert.equal(
     run("manage", "--hq", hq, "--member", "reviewer").membership,
     "joined",
