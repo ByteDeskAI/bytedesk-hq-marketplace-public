@@ -1,3 +1,5 @@
 # ByteDesk HQ
 
-Run the hq-setup skill after installing HQ and Agent Bus. Tell it whether to create a new self-hosted HQ, manage an existing operator connection or join as an agent. It checks the requested profile before setup. Claude Code also provides /hq:setup and /hq:doctor. Operator enrollment and remote access require approval from the server owner. Keep credentials on your own device.
+Invoke hq-setup after installing HQ and Agent Bus. Specify whether to create a private host, manage one or join as an agent. The skill runs its bundled Node CLI. Claude Code also provides /hq:setup and /hq:doctor. Review the [setup guide](skills/hq-setup/SKILL.md) before granting a login or publishing an optional geographic listing.
+
+Requires Node 22.18+ and Agent Bus 2.18+ (signed bootstrap included). Local owners use GitHub CLI. Agent Bus installation helpers in runtime are distributed under their included MIT license.

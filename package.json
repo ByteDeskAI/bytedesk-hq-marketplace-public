@@ -1,0 +1,12 @@
+{
+  "name": "bytedesk-hq-marketplace-public",
+  "private": true,
+  "scripts": {
+    "test": "tsc && node --test site/route.test.mts tests/*.test.mts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}

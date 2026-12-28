@@ -49,7 +49,23 @@ func build(out string) error {
 	if err := copyPackage(checkout+"/plugins/agent-bus", filepath.Join(out, "agent-bus")); err != nil {
 		return err
 	}
-	return copyPackage("source/hq", filepath.Join(out, "hq"))
+	if err := copyPackage("source/hq", filepath.Join(out, "hq")); err != nil {
+		return err
+	}
+	runtime := filepath.Join(out, "hq", "runtime")
+	if err := os.Mkdir(runtime, 0755); err != nil {
+		return err
+	}
+	for _, name := range []string{"LICENSE", "scripts/bootstrap.mjs", "scripts/locate-binary.mjs", "scripts/detect-state.mjs", "scripts/spi-port.mjs"} {
+		data, err := os.ReadFile(filepath.Join(out, "agent-bus", name))
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(runtime, filepath.Base(name)), data, 0644); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 func main() {
 	if len(os.Args) != 2 {
