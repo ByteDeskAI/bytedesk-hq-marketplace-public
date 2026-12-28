@@ -80,7 +80,7 @@ type releaseIndex struct {
 // Only metadata is bundled. The upstream installer still checks the detached
 // signature and verifies the manifest and archive hashes before installation.
 func pinRelease(runtime string) error {
-	const base = "https://github.com/Helms-AI/agent-bus/releases/download/v2.18.0/"
+	const base = "https://github.com/Helms-AI/agent-bus/releases/download/v2.19.0/"
 	dir := filepath.Join(runtime, "repos", "Helms-AI", "agent-bus", "releases")
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return err
@@ -92,7 +92,7 @@ func pinRelease(runtime string) error {
 			ext = ".zip"
 		}
 		for _, arch := range []string{"arm64", "amd64"} {
-			names = append(names, "agent-bus_2.18.0_"+platform+"_"+arch+ext)
+			names = append(names, "agent-bus_2.19.0_"+platform+"_"+arch+ext)
 		}
 	}
 	var index releaseIndex
