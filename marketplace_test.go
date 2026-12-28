@@ -53,3 +53,24 @@ func TestNoImplicitServer(t *testing.T) {
 		t.Fatal(string(out), err)
 	}
 }
+
+func TestPinnedAgentBusDownloads(t *testing.T) {
+	raw, err := os.ReadFile("plugins/hq/runtime/repos/Helms-AI/agent-bus/releases/latest")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var meta struct {
+		Assets []struct {
+			Name string
+			URL  string `json:"browser_download_url"`
+		}
+	}
+	if json.Unmarshal(raw, &meta) != nil || len(meta.Assets) != 9 {
+		t.Fatal("expected release verification files and all six platform archives")
+	}
+	for _, asset := range meta.Assets {
+		if asset.URL != "https://github.com/Helms-AI/agent-bus/releases/download/v2.18.0/"+asset.Name {
+			t.Fatal("unexpected download", asset.Name)
+		}
+	}
+}

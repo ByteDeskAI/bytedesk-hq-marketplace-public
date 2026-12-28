@@ -136,7 +136,11 @@ export async function binary(): Promise<string> {
     const installed = await installer.installSignedBinary({
       installDir: dir,
       stateRoot: root,
-      env: busEnv(),
+      env: {
+        ...busEnv(),
+        AGENT_BUS_RELEASE_API_URL: new URL("../../runtime/", import.meta.url)
+          .href,
+      },
     });
     if (installed.binPath !== target || !isAbsolute(target))
       throw Error("Unexpected installation path.");

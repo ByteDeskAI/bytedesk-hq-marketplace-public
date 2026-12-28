@@ -1,0 +1,40 @@
+{
+  "assets": [
+    {
+      "name": "release-manifest.json",
+      "browser_download_url": "https://github.com/Helms-AI/agent-bus/releases/download/v2.18.0/release-manifest.json"
+    },
+    {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/Helms-AI/agent-bus/releases/download/v2.18.0/checksums.txt"
+    },
+    {
+      "name": "checksums.txt.sig",
+      "browser_download_url": "https://github.com/Helms-AI/agent-bus/releases/download/v2.18.0/checksums.txt.sig"
+    },
+    {
+      "name": "agent-bus_2.18.0_linux_arm64.tar.gz",
+      "browser_download_url": "https://github.com/Helms-AI/agent-bus/releases/download/v2.18.0/agent-bus_2.18.0_linux_arm64.tar.gz"
+    },
+    {
+      "name": "agent-bus_2.18.0_linux_amd64.tar.gz",
+      "browser_download_url": "https://github.com/Helms-AI/agent-bus/releases/download/v2.18.0/agent-bus_2.18.0_linux_amd64.tar.gz"
+    },
+    {
+      "name": "agent-bus_2.18.0_darwin_arm64.tar.gz",
+      "browser_download_url": "https://github.com/Helms-AI/agent-bus/releases/download/v2.18.0/agent-bus_2.18.0_darwin_arm64.tar.gz"
+    },
+    {
+      "name": "agent-bus_2.18.0_darwin_amd64.tar.gz",
+      "browser_download_url": "https://github.com/Helms-AI/agent-bus/releases/download/v2.18.0/agent-bus_2.18.0_darwin_amd64.tar.gz"
+    },
+    {
+      "name": "agent-bus_2.18.0_windows_arm64.zip",
+      "browser_download_url": "https://github.com/Helms-AI/agent-bus/releases/download/v2.18.0/agent-bus_2.18.0_windows_arm64.zip"
+    },
+    {
+      "name": "agent-bus_2.18.0_windows_amd64.zip",
+      "browser_download_url": "https://github.com/Helms-AI/agent-bus/releases/download/v2.18.0/agent-bus_2.18.0_windows_amd64.zip"
+    }
+  ]
+}

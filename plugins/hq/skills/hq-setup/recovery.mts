@@ -58,11 +58,13 @@ function authorityStopped(pid: number): boolean {
         "-Command",
         `@(Get-CimInstance Win32_Process -Filter 'ParentProcessId=${pid}' -ErrorAction Stop).Count`,
       ],
-      { encoding: "utf8", timeout: 10000, stdio: "pipe" },
+      { encoding: "utf8", timeout: 30000, stdio: "pipe" },
     );
     return count.trim() === "0";
   } catch {
-    return false;
+    throw Error(
+      "Unable to verify child processes with Windows CIM. Keep the original lock.",
+    );
   }
 }
 function identity(dir: string): string {

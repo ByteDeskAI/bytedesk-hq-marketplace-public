@@ -39,7 +39,22 @@ function useHome(dir: string): void {
     env.USERPROFILE = dir;
     env.APPDATA = join(dir, "AppData", "Roaming");
     env.LOCALAPPDATA = join(dir, "AppData", "Local");
-    env.SystemRoot = process.env.SystemRoot;
+    for (const k of [
+      "SystemRoot",
+      "WINDIR",
+      "ProgramFiles",
+      "ProgramFiles(x86)",
+      "ProgramData",
+      "ProgramW6432",
+      "PSModulePath",
+      "SystemDrive",
+      "ComSpec",
+      "PUBLIC",
+      "OS",
+      "PROCESSOR_ARCHITECTURE",
+      "NUMBER_OF_PROCESSORS",
+    ])
+      env[k] = process.env[k];
     env.TEMP = dir;
     env.TMP = dir;
     env.PATHEXT = ".EXE;.CMD";
