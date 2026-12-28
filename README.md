@@ -64,6 +64,6 @@ The live test needs Go, a supported macOS, Windows or Linux environment, interne
 
 ## Private gateway compatibility
 
-The HQ skill supports a non-consuming TLS check against the paired Agent Bus gateway. Confirm the public CA PEM digest through a trusted channel. See [device pairing](plugins/hq/skills/hq-setup/SKILL.md#private-tailscale-gateway) for the commands. macOS and Linux can use device pickup. Windows requires a secret manager. The Workshop desktop invitation button uses a separate protocol.
+The HQ skill supports a non-consuming TLS check against the paired Agent Bus gateway. Confirm the public CA PEM digest through a trusted channel. See [device pairing](plugins/hq/skills/hq-setup/SKILL.md#private-tailscale-gateway) for the commands. macOS and Linux can use device pickup. Windows pickup requires Agent Bus 2.19 or later in the 2.x series. Use a secret manager with 2.18. Workshop supports paired invitations that include a pickup URL.
 
 After an abrupt shutdown, manage --start can quarantine a stale service lock for a host started by this version. It requires a recorded process and matching directory identity, expired heartbeat, free listener and no other lock contents. Unknown locks or unconfirmed changes require inspection. This is not a substitute for an operating system startup service.
