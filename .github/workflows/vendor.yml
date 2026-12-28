@@ -36,7 +36,9 @@ jobs:
           diff -ru --no-dereference plugins .build/catalog/plugins
           go test -count=1 ./...
           go vet ./...
-          node --test site/route.test.mts
+          npm ci --ignore-scripts
+          npm test
+          node tests/live.mts
           tar -C .build/catalog -czf .build/bytedesk-hq.tar.gz .
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:

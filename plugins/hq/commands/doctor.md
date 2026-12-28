@@ -1,4 +1,6 @@
 ---
-description: Check HQ connectivity without changing any configuration
+description: Verify an existing HQ and its signed-in owner without starting a broker
 ---
-Check Agent Bus setup_status, then run agent-bus --profile NAME status --json and agent-bus --profile NAME doctor for the selected configured profile only. Do not start services or print credential values. Report the active role, connectivity, and first unmet prerequisite.
+Use the hq-setup skill's manage path for the requested HQ. Never add --start during diagnostics. For a guest profile use the Agent Bus status tool and check the selected mailbox. Do not print secrets.
+
+$ARGUMENTS
