@@ -170,10 +170,20 @@ export class Bus {
         encoding: "utf8",
         timeout: 45000,
       });
-    } catch {
+    } catch (err) {
+      const detail =
+        err instanceof Error &&
+        "stderr" in err &&
+        typeof err.stderr === "string"
+          ? err.stderr
+          : "";
+      const code = detail.match(/"code"\s*:\s*"([a-z_]{1,36})"/)?.[1];
+      const command =
+        args[0] === "--profile" ? args.slice(-3, -1).join(" ") : args[0];
       throw Error(
         "Agent Bus could not complete " +
-          args[0] +
+          command +
+          (code ? " (" + code + ")" : "") +
           ". Check status, permissions, identity and TLS settings.",
       );
     }

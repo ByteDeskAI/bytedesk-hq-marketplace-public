@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -28,6 +29,40 @@ function dead(pid: number): boolean {
     return false;
   } catch (error) {
     return error instanceof Error && "code" in error && error.code === "ESRCH";
+  }
+}
+function authorityStopped(pid: number): boolean {
+  if (!dead(pid)) return false;
+  if (process.platform !== "win32") {
+    try {
+      process.kill(-pid, 0);
+      return false;
+    } catch (err) {
+      return err instanceof Error && "code" in err && err.code === "ESRCH";
+    }
+  }
+  if (!process.env.SystemRoot) return false;
+  const shell = join(
+    process.env.SystemRoot,
+    "System32",
+    "WindowsPowerShell",
+    "v1.0",
+    "powershell.exe",
+  );
+  try {
+    const count = execFileSync(
+      shell,
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        `@(Get-CimInstance Win32_Process -Filter 'ParentProcessId=${pid}' -ErrorAction Stop).Count`,
+      ],
+      { encoding: "utf8", timeout: 10000, stdio: "pipe" },
+    );
+    return count.trim() === "0";
+  } catch {
+    return false;
   }
 }
 function identity(dir: string): string {
@@ -68,7 +103,7 @@ export async function recover(dir: string, port: number): Promise<void> {
     if (
       !eligible({
         owned: identity(lock) === record.lock,
-        dead: dead(record.pid),
+        dead: authorityStopped(record.pid),
         expired: age() > 5000,
         available: probe.listening,
         entries: readdirSync(lock),

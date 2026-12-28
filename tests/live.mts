@@ -69,7 +69,9 @@ try {
   console.log("new HQ and owner ready");
   assert.equal(run("create", "--hq", hq).owner, created.owner);
   assert.equal(run("manage", "--hq", hq).ready, true);
-  process.kill(pid, "SIGKILL");
+  // A simulated reboot stops the broker AND its separate authority process.
+  if (windows) execFileSync("taskkill.exe", ["/PID", String(pid), "/T", "/F"]);
+  else process.kill(-pid, "SIGKILL");
   pid = undefined;
   await pause(1400);
   const restarted = run("manage", "--hq", hq, "--start");
@@ -180,7 +182,9 @@ try {
   console.log("guest registered, joined, resumed and verified by owner");
 } finally {
   if (pid && pid > 1) {
-    process.kill(pid, "SIGTERM");
+    if (windows)
+      execFileSync("taskkill.exe", ["/PID", String(pid), "/T", "/F"]);
+    else process.kill(pid, "SIGTERM");
     await pause(1200);
   }
   rmSync(root, {
