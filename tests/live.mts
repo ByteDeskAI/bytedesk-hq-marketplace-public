@@ -69,7 +69,7 @@ try {
   console.log("new HQ and owner ready");
   assert.equal(run("create", "--hq", hq).owner, created.owner);
   assert.equal(run("manage", "--hq", hq).ready, true);
-  process.kill(pid, "SIGTERM");
+  process.kill(pid, "SIGKILL");
   pid = undefined;
   await pause(1400);
   const restarted = run("manage", "--hq", hq, "--start");
@@ -183,5 +183,10 @@ try {
     process.kill(pid, "SIGTERM");
     await pause(1200);
   }
-  rmSync(root, { recursive: true, force: true });
+  rmSync(root, {
+    recursive: true,
+    force: true,
+    maxRetries: 5,
+    retryDelay: 500,
+  });
 }

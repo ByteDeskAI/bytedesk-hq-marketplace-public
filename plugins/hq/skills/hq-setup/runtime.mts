@@ -150,7 +150,9 @@ export async function binary(): Promise<string> {
 }
 export class Bus {
   readonly bin: string;
-  constructor(bin: string) {
+  readonly port: number;
+  constructor(bin: string, port = 4443) {
+    this.port = port;
     this.bin = bin;
   }
   call(args: string[], server?: string): string {
@@ -158,6 +160,7 @@ export class Bus {
     if (server) {
       env.AGENT_BUS_INVITE_PASSWORD = process.env.AGENT_BUS_INVITE_PASSWORD;
       env.AGENT_BUS_INVITE_SERVER = server;
+      env.AGENT_BUS_INVITE_PICKUP_PORT = String(this.port);
     }
     try {
       return execFileSync(this.bin, args, {

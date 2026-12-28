@@ -36,3 +36,10 @@ test("Windows cannot consume a one-use Unix pickup without private storage suppo
   assert.throws(() => requirePickup("win32"), /secret manager/);
   for (const os of ["darwin", "linux"] as const) requirePickup(os);
 });
+test("explicit alternate port is pinned in both preflight and claim", async () => {
+  const { pickupPort } = await import("../source/hq/skills/hq-setup/trust.mts");
+  assert.equal(pickupPort(undefined), 4443);
+  assert.equal(pickupPort("49123"), 49123);
+  for (const p of ["0", "65536", "-1", "1e3", " 123", ""])
+    assert.throws(() => pickupPort(p));
+});

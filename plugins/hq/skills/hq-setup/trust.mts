@@ -170,3 +170,13 @@ export function pickup(bus: Bus, profile: string, server: string): void {
     );
   }
 }
+export function pickupPort(input: unknown): number {
+  if (input === undefined) return 4443;
+  if (
+    typeof input !== "string" ||
+    !/^[1-9][0-9]{0,4}$/.test(input) ||
+    Number(input) > 65535
+  )
+    throw Error("Invalid HTTPS pickup port.");
+  return Number(input);
+}

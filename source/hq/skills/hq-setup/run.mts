@@ -1,5 +1,6 @@
 import {
   authority,
+  pickupPort,
   pinnedFile,
   preflight,
   prepare,
@@ -58,7 +59,7 @@ async function connect(
   if (paired || digest !== undefined) {
     const pin = need(digest);
     const pem = authority(source, pin);
-    if (paired) await preflight(server, pem, 4443);
+    if (paired) await preflight(server, pem, pickupPort(opts["pickup-port"]));
     ca = pinnedFile(configDir, pem, pin);
   }
   if (!paired && !process.env.AGENT_BUS_INVITE_PASSWORD)
@@ -176,6 +177,7 @@ async function main(): Promise<unknown> {
       server: str,
       ca: str,
       "ca-sha256": str,
+      "pickup-port": str,
       pickup: flag,
       companion: str,
       out: str,
@@ -206,7 +208,7 @@ async function main(): Promise<unknown> {
   if (action === "verify") {
     const server = need(opts.server);
     const pem = authority(resolve(need(opts.ca)), need(opts["ca-sha256"]));
-    await preflight(server, pem, 4443);
+    await preflight(server, pem, pickupPort(opts["pickup-port"]));
     return { state: "verified", claimSent: false, scope: "gateway TLS only" };
   }
   if (
@@ -214,7 +216,7 @@ async function main(): Promise<unknown> {
     !(action === "join" || (action === "manage" && opts.invite))
   )
     throw Error("Pickup requires an invitation.");
-  const bus = new Bus(await binary());
+  const bus = new Bus(await binary(), pickupPort(opts["pickup-port"]));
   if (action === "join" || (action === "manage" && opts.invite))
     return connect(bus, opts, action === "manage");
   const id = operator();

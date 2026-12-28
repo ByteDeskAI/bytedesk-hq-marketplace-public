@@ -60,4 +60,10 @@ node tests/live.mts
 
 Use a fresh output directory on each build. Review differences and include updated snapshots with source changes. CI regenerates both packages, rejects drift and uploads a self-contained marketplace archive. No private HQ checkout or publishing token is needed.
 
-The live test needs a POSIX environment, internet access to the signed Agent Bus release and a current Node runtime. It uses temporary homes, starts and stops an actual broker, and replaces GitHub API calls with a local fixture so tests cannot publish a listing. Pass an installed skill’s absolute run.mts path to test that installation.
+The live test needs Go, a supported macOS, Windows or Linux environment, internet access to the signed Agent Bus release and a current Node runtime. It uses temporary homes, starts and stops an actual broker, and replaces GitHub API calls with a local fixture so tests cannot publish a listing. Pass an installed skill’s absolute run.mts path to test that installation.
+
+## Private gateway compatibility
+
+The HQ skill supports a non-consuming TLS check against the paired Agent Bus gateway. Confirm the public CA PEM digest through a trusted channel. See [device pairing](plugins/hq/skills/hq-setup/SKILL.md#private-tailscale-gateway) for the commands. macOS and Linux can use device pickup. Windows requires a secret manager. The Workshop desktop invitation button uses a separate protocol.
+
+After an abrupt shutdown, manage --start can quarantine a stale service lock for a host started by this version. It requires a recorded process and matching directory identity, expired heartbeat, free listener and no other lock contents. Unknown locks or unconfirmed changes require inspection. This is not a substitute for an operating system startup service.
