@@ -1,3 +1,4 @@
+import { remember, recover } from "./recovery.mts";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createServer } from "node:net";
@@ -73,11 +74,15 @@ export async function host(
   if (action === "create" || (action === "manage" && opts.start)) {
     if (!existsSync(join(dir, "state", "broker.env")))
       bus.call([...base, "--apply"]);
+    await recover(dir, Number(cfg.listen.split(":")[1]));
     if (status().ready !== true) {
       pid = bus.serve([...base, "--serve"]);
       for (let i = 0; i < 60; i++) {
         await pause(250);
-        if (status().ready === true) break;
+        if (status().ready === true) {
+          remember(dir, pid);
+          break;
+        }
       }
     }
   }

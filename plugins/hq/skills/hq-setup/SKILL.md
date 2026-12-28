@@ -64,3 +64,21 @@ node "$HQ_RUN" discover
 ```
 
 The index groups listings by country, subdivision and city. Locations are self-reported. Close the registration issue to delist. Public history may remain.
+
+## Private Tailscale gateway
+
+For a host using Agent Bus device pairing, confirm the operator approved this device. Get the broker DNS address and ca_sha256 (the exact public PEM file SHA-256, including line endings) independently of the invitation. Do not trust a digest computed only from a downloaded certificate. Never disable TLS or install a global root. Run this read-only check before creating profiles.
+
+```sh
+node "$HQ_RUN" verify --server tls://HOST:PORT --ca FILE --ca-sha256 VERIFIED_DIGEST
+```
+
+A successful check verifies TLS only. It neither consumes a credential nor proves room membership. The HTTPS listener defaults to port 4443. If configured differently, include --pickup-port NUMBER in both commands.
+
+On macOS and Linux, after the user approves accepting the invitation, run the following with two fresh profile names and no password environment variable. This prepares both profiles offline and invokes Agent Bus one-use pickup on the approved device. Use the same options on reconnect. Do not attempt a second claim after a failed pickup without checking the original receipt and device storage.
+
+```sh
+node "$HQ_RUN" join --invite FILE --server tls://HOST:PORT --ca FILE --ca-sha256 VERIFIED_DIGEST --login visitor --agent reviewer --profile review --companion visitor --pickup
+```
+
+For the operator instead use manage with --profile visitor --companion review and the same --login and --agent. Do not grant operator authority to an agent session. For Windows use the secret-manager flow above with --ca-sha256 VERIFIED_DIGEST. Agent Bus 2.18 cannot safely store one-use pickup credentials there. Stop if a verified secret is unavailable. Never substitute the Workshop HTTP redemption path for device pickup.

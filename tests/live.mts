@@ -1,31 +1,66 @@
 import { execFileSync } from "node:child_process";
 import {
   readFileSync,
-  writeFileSync,
   existsSync,
   mkdtempSync,
   mkdirSync,
   rmSync,
 } from "node:fs";
 import { parseEnv } from "node:util";
-import { resolve, join, dirname } from "node:path";
+import { resolve, join, dirname, delimiter } from "node:path";
 import { strict as assert } from "node:assert";
 import { fields, type Fields } from "../source/hq/skills/hq-setup/onboard.mts";
 import { setTimeout as pause } from "node:timers/promises";
 const cli = resolve(process.argv[2] ?? "plugins/hq/skills/hq-setup/run.mts");
-const root = mkdtempSync(join(process.env.HOME!, ".hq-run-"));
+import { homedir } from "node:os";
+const root = mkdtempSync(join(homedir(), ".hq-run-"));
 const stub = resolve("tests/github-fixture.mts");
-writeFileSync(
-  join(root, "gh"),
-  `#!/bin/sh
-exec "${process.execPath}" "${stub}" "$@"
-`,
-  { mode: 0o700 },
-);
+const windows = process.platform === "win32";
+execFileSync("go", [
+  "build",
+  "-o",
+  join(root, windows ? "gh.exe" : "gh"),
+  "./tests/ghfixture",
+]);
 const env: NodeJS.ProcessEnv = {
-  HOME: root,
-  PATH: [root, dirname(process.execPath), "/usr/bin", "/bin"].join(":"),
+  TEST_NODE: process.execPath,
+  TEST_GH_FIXTURE: stub,
+  PATH: [
+    root,
+    dirname(process.execPath),
+    ...(windows
+      ? [join(process.env.SystemRoot!, "System32")]
+      : ["/usr/bin", "/bin"]),
+  ].join(delimiter),
 };
+function useHome(dir: string): void {
+  env.HOME = dir;
+  if (windows) {
+    env.USERPROFILE = dir;
+    env.APPDATA = join(dir, "AppData", "Roaming");
+    env.LOCALAPPDATA = join(dir, "AppData", "Local");
+    for (const k of [
+      "SystemRoot",
+      "WINDIR",
+      "ProgramFiles",
+      "ProgramFiles(x86)",
+      "ProgramData",
+      "ProgramW6432",
+      "PSModulePath",
+      "SystemDrive",
+      "ComSpec",
+      "PUBLIC",
+      "OS",
+      "PROCESSOR_ARCHITECTURE",
+      "NUMBER_OF_PROCESSORS",
+    ])
+      env[k] = process.env[k];
+    env.TEMP = dir;
+    env.TMP = dir;
+    env.PATHEXT = ".EXE;.CMD";
+  }
+}
+useHome(root);
 const run = (...args: string[]): Fields =>
   fields(
     JSON.parse(
@@ -49,7 +84,9 @@ try {
   console.log("new HQ and owner ready");
   assert.equal(run("create", "--hq", hq).owner, created.owner);
   assert.equal(run("manage", "--hq", hq).ready, true);
-  process.kill(pid, "SIGTERM");
+  // A simulated reboot stops the broker AND its separate authority process.
+  if (windows) execFileSync("taskkill.exe", ["/PID", String(pid), "/T", "/F"]);
+  else process.kill(-pid, "SIGKILL");
   pid = undefined;
   await pause(1400);
   const restarted = run("manage", "--hq", hq, "--start");
@@ -128,7 +165,7 @@ try {
   );
   const guest = join(root, "guest");
   mkdirSync(guest, { mode: 0o700 });
-  env.HOME = guest;
+  useHome(guest);
   Object.assign(env, {
     AGENT_BUS_INVITE_PASSWORD: ephemeral.NATS_PASS_VISITOR,
   });
@@ -152,7 +189,7 @@ try {
   );
   assert.ok(!existsSync(join(guest, ".bytedesk-hq", hq)));
   delete env.AGENT_BUS_INVITE_PASSWORD;
-  env.HOME = root;
+  useHome(root);
   assert.equal(
     run("manage", "--hq", hq, "--member", "reviewer").membership,
     "joined",
@@ -160,8 +197,15 @@ try {
   console.log("guest registered, joined, resumed and verified by owner");
 } finally {
   if (pid && pid > 1) {
-    process.kill(pid, "SIGTERM");
+    if (windows)
+      execFileSync("taskkill.exe", ["/PID", String(pid), "/T", "/F"]);
+    else process.kill(pid, "SIGTERM");
     await pause(1200);
   }
-  rmSync(root, { recursive: true, force: true });
+  rmSync(root, {
+    recursive: true,
+    force: true,
+    maxRetries: 5,
+    retryDelay: 500,
+  });
 }

@@ -136,7 +136,11 @@ export async function binary(): Promise<string> {
     const installed = await installer.installSignedBinary({
       installDir: dir,
       stateRoot: root,
-      env: busEnv(),
+      env: {
+        ...busEnv(),
+        AGENT_BUS_RELEASE_API_URL: new URL("../../runtime/", import.meta.url)
+          .href,
+      },
     });
     if (installed.binPath !== target || !isAbsolute(target))
       throw Error("Unexpected installation path.");
@@ -150,7 +154,9 @@ export async function binary(): Promise<string> {
 }
 export class Bus {
   readonly bin: string;
-  constructor(bin: string) {
+  readonly port: number;
+  constructor(bin: string, port = 4443) {
+    this.port = port;
     this.bin = bin;
   }
   call(args: string[], server?: string): string {
@@ -158,6 +164,7 @@ export class Bus {
     if (server) {
       env.AGENT_BUS_INVITE_PASSWORD = process.env.AGENT_BUS_INVITE_PASSWORD;
       env.AGENT_BUS_INVITE_SERVER = server;
+      env.AGENT_BUS_INVITE_PICKUP_PORT = String(this.port);
     }
     try {
       return execFileSync(this.bin, args, {
@@ -167,10 +174,20 @@ export class Bus {
         encoding: "utf8",
         timeout: 45000,
       });
-    } catch {
+    } catch (err) {
+      const detail =
+        err instanceof Error &&
+        "stderr" in err &&
+        typeof err.stderr === "string"
+          ? err.stderr
+          : "";
+      const code = detail.match(/"code"\s*:\s*"([a-z_]{1,36})"/)?.[1];
+      const command =
+        args[0] === "--profile" ? args.slice(-3, -1).join(" ") : args[0];
       throw Error(
         "Agent Bus could not complete " +
-          args[0] +
+          command +
+          (code ? " (" + code + ")" : "") +
           ". Check status, permissions, identity and TLS settings.",
       );
     }

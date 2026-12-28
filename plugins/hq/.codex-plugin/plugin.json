@@ -1,6 +1,6 @@
 {
   "name": "hq",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Set up a self-hosted HQ, manage an existing connection or join as an agent.",
   "skills": "./skills/",
   "hooks": "./hooks/hooks.json"

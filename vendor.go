@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -65,7 +66,44 @@ func build(out string) error {
 			return err
 		}
 	}
-	return nil
+	return pinRelease(runtime)
+}
+
+type releaseAsset struct {
+	Name string `json:"name"`
+	URL  string `json:"browser_download_url"`
+}
+type releaseIndex struct {
+	Assets []releaseAsset `json:"assets"`
+}
+
+// Only metadata is bundled. The upstream installer still checks the detached
+// signature and verifies the manifest and archive hashes before installation.
+func pinRelease(runtime string) error {
+	const base = "https://github.com/Helms-AI/agent-bus/releases/download/v2.18.0/"
+	dir := filepath.Join(runtime, "repos", "Helms-AI", "agent-bus", "releases")
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return err
+	}
+	names := []string{"release-manifest.json", "checksums.txt", "checksums.txt.sig"}
+	for _, platform := range []string{"linux", "darwin", "windows"} {
+		ext := ".tar.gz"
+		if platform == "windows" {
+			ext = ".zip"
+		}
+		for _, arch := range []string{"arm64", "amd64"} {
+			names = append(names, "agent-bus_2.18.0_"+platform+"_"+arch+ext)
+		}
+	}
+	var index releaseIndex
+	for _, name := range names {
+		index.Assets = append(index.Assets, releaseAsset{Name: name, URL: base + name})
+	}
+	raw, err := json.MarshalIndent(index, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, "latest"), append(raw, '\n'), 0644)
 }
 func main() {
 	if len(os.Args) != 2 {
